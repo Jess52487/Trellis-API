@@ -3,7 +3,7 @@ import { ValidationPipe, VersioningType } from "@nestjs/common";
 import { AppModule } from "./app.module";
 import * as helmet from "helmet";
 import { ConfigService } from "@nestjs/config";
-import { logger } from "./config/logger";
+import { logger, nestLogger } from "./config/logger";
 import { GlobalExceptionFilter } from "./common/filters/global-exception.filter";
 import { SanitizePipe } from "./common/pipes/sanitize.pipe";
 import { InputLimitsPipe } from "./common/pipes/input-limits.pipe";
@@ -44,11 +44,11 @@ async function bootstrap() {
   try {
     // Create app - we can't use ConfigService in the logger config yet because app isn't fully initialized
     app = await NestFactory.create(AppModule, {
-    // Keep the untouched request bytes available on `req.rawBody`: payment
-    // webhook signatures are computed over the exact payload, so the JSON
-    // parser must preserve it while it parses.
-    rawBody: true,
-      logger: ["log", "error", "warn", "debug", "verbose"],
+      // Keep the untouched request bytes available on `req.rawBody`: payment
+      // webhook signatures are computed over the exact payload, so the JSON
+      // parser must preserve it while it parses.
+      rawBody: true,
+      logger: nestLogger,
     });
   } catch (createAppError) {
     logger.error(
@@ -57,11 +57,11 @@ async function bootstrap() {
     );
     // Create a minimal app to still serve Swagger if possible
     app = await NestFactory.create(AppModule, {
-    // Keep the untouched request bytes available on `req.rawBody`: payment
-    // webhook signatures are computed over the exact payload, so the JSON
-    // parser must preserve it while it parses.
-    rawBody: true,
-      logger: ["log", "error", "warn"],
+      // Keep the untouched request bytes available on `req.rawBody`: payment
+      // webhook signatures are computed over the exact payload, so the JSON
+      // parser must preserve it while it parses.
+      rawBody: true,
+      logger: nestLogger,
       abortOnError: false,
     });
   }
